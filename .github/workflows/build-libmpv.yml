@@ -173,13 +173,15 @@ jobs:
           name: libmpv-${{ matrix.platform }}
           path: ${{ runner.temp }}/libmpv
 
+      # pwsh, not unzip: the Windows image dropped unzip from Git Bash
+      # (windows-2025-vs2026 20261213), and pwsh ships on both runners.
       - name: Unpack
-        shell: bash
+        shell: pwsh
         working-directory: ${{ runner.temp }}/libmpv
         run: |
-          unzip -q -o ./*.zip
-          ls -la
-          cat ./*.json
+          Get-ChildItem *.zip | ForEach-Object { Expand-Archive -Path $_ -DestinationPath . -Force }
+          Get-ChildItem
+          Get-Content *.json
 
       # The engine tests skip themselves when libmpv is absent — here that
       # would be a pass that proves nothing, so a skip fails the job.
